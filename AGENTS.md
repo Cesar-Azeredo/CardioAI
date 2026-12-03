@@ -32,6 +32,7 @@ Consequências práticas, que valem como regra:
 | **Fase em andamento** | **Fase 2 — Diagnóstico Automatizado** — todos os entregáveis prontos e integrados na `main` (merge `--no-ff` da branch `fase-02/nlp-triagem`, 2026-09-23); **falta só o vídeo** (ver 5bis.6) |
 | Entrega extra em andamento | **Ir Além 2 — MLP em Keras sobre ECG** (branch `ir-alem-2/mlp-ecg`) — notebook executado, README e exemplos prontos, integrado na `main` (merge `--no-ff` da branch `ir-alem-2/mlp-ecg`, 2026-09-23); **falta o vídeo e a confirmação do tutor** (ver 5ter.6) |
 | Entrega extra publicada | **Ir Além 1 — Portal CardioIA (React + Vite)** — **repositório separado** (exceção à regra de monorepo, ver 5quater): [repositório](https://github.com/Cesar-Azeredo/grupo-zion-cardioia-portal) · [portal publicado](https://cesar-azeredo.github.io/grupo-zion-cardioia-portal/) (GitHub Pages, 2026-09-24); bloco curto no `README.md`; **falta o vídeo**, que vive no repositório do portal |
+| Entrega em integração | **Fase 4 — Coração em Imagens** (cardiomegalia no NIH ChestX-ray14, CNN × ResNet50, Flask, Ir Além 1 e 2 da Fase 4) — integrada na estrutura por função na `main` em 2026-12-03 (sem push); campos `[ ]` e `COLE_O_LINK_AQUI` aguardam a execução no Colab; licença e data de acesso do NIH são `TODO(humano)`. Documento completo: `document/fase-04/README.md` |
 | Fases concluídas | **Fase 1 — Batimentos de Dados** (dado coletado, tratado e documentado nas três partes; links públicos publicados no Google Drive) |
 | Ambiente | VS Code local, repositório já criado a partir do template FIAP e conectado ao GitHub |
 | Idioma dos entregáveis | **Português do Brasil** |
@@ -42,7 +43,7 @@ Consequências práticas, que valem como regra:
 
 ## 3. Estrutura de diretórios
 
-Esta árvore parte do **template FIAP** já existente no repositório (não substitui nada dele). `[F1]` = criado/preenchido na Fase 1; `[F2]` = criado na Fase 2; `[IA2]` = criado no Ir Além 2 (entrega extra da Fase 2, seção 5ter); `[futuro]` = reservado para próximas fases; `[template]` = já existia antes da Fase 1 e permanece como está.
+Esta árvore parte do **template FIAP** já existente no repositório (não substitui nada dele). `[F1]` = criado/preenchido na Fase 1; `[F2]` = criado na Fase 2; `[IA2]` = criado no Ir Além 2 (entrega extra da Fase 2, seção 5ter); `[F4]` = criado na Fase 4; `[futuro]` = reservado para próximas fases; `[template]` = já existia antes da Fase 1 e permanece como está.
 
 ```
 CardioIA/
@@ -51,6 +52,7 @@ CardioIA/
 ├── README.md                          # ENTREGÁVEL AVALIADO — template FIAP  [F1]
 ├── requirements.txt                                                          [F1]
 ├── requirements-ir-alem-2.txt         # -r requirements.txt + TF/Keras       [IA2]
+├── requirements-fase-04.txt           # Flask + OpenCV + TF do protótipo     [F4]
 ├── .gitignore                                                                [F1]
 │
 ├── assets/
@@ -61,6 +63,7 @@ CardioIA/
 │   └── imagens/
 │       ├── amostras/                  # ~12 imagens leves p/ ilustrar README [F1]
 │       ├── ir-alem-2/                 # 4 pares antes/depois do pré-proc.    [IA2]
+│       ├── fase-04/                   # prints das métricas (versionados)    [F4]
 │       └── LEIA-ME.md                 # explica que o conjunto está no Drive [F1]
 │
 ├── config/                            # parâmetros de sensores (ESP32) e modelos
@@ -72,6 +75,7 @@ CardioIA/
 │   │   ├── raw/                       # dado como baixado, sem tratamento     [F1]
 │   │   ├── processed/                 # dataset final .csv e .xlsx            [F1]
 │   │   ├── fase-02/                   # dado primário autoral sintético .csv  [F2]
+│   │   ├── fase-04/                   # só README: NIH fora do Git (~45 GB)  [F4]
 │   │   ├── dicionario-de-dados.md     # variável, tipo, unidade, faixa        [F1]
 │   │   └── README.md                  # proveniência: fonte, licença, DOI...  [F1]
 │   ├── fase-01/
@@ -81,7 +85,9 @@ CardioIA/
 │   │   └── governanca-e-vies.md                                               [F1]
 │   ├── fase-02/                       # governança, decisões, autoavaliação   [F2]
 │   │   └── ir-alem-2/                 # protocolo da MLP, levantamento       [IA2]
-│   ├── fase-03/ ... fase-07/                                            [futuro]
+│   ├── fase-04/                       # README da fase, relatórios           [F4]
+│   │   └── ir-alem-1/                 # relatório de fairness                [F4]
+│   ├── fase-03/, fase-05/ ... fase-07/                                  [futuro]
 │   └── other/
 │       └── readme.md                                                    [template]
 │
@@ -91,6 +97,8 @@ CardioIA/
 │   │                                  # scripts/fase-01/02_perfila_...py     [F1]
 │   ├── fase-02/                       # TF-IDF + classificador de risco      [F2]
 │   │   └── ir-alem-2/                 # MLP em Keras sobre ECG               [IA2]
+│   ├── fase-04/                       # pré-processamento, CNN, Grad-CAM     [F4]
+│   │   └── ir-alem-1/                 # fairness por sexo e idade            [F4]
 │   └── fase-03/ ...                                                     [futuro]
 │
 ├── scripts/
@@ -101,6 +109,9 @@ CardioIA/
 │
 └── src/
     ├── readme.md                                                        [template]
+    ├── fase-04/
+    │   ├── app-flask/                 # protótipo web + API /api/predict     [F4]
+    │   └── ir-alem-2-mobile/          # app React Native (Expo)              [F4]
     └── cardioia/                      # código reutilizável entre fases  [futuro]
 ```
 
