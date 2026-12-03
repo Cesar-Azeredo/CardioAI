@@ -1,0 +1,27 @@
+{
+  "modelo": "CNN do zero",
+  "arquivo": "cardioia_modelo.keras",
+  "img_size": 224,
+  "clahe": true,
+  "clahe_clip": 2.0,
+  "clahe_grade": [
+    8,
+    8
+  ],
+  "limiar": 0.1566,
+  "camada_gradcam": "conv_final",
+  "classes": [
+    "Sem achados",
+    "Cardiomegalia"
+  ],
+  "versao_tensorflow": "2.21.0",
+  "versao_keras": "3.13.2",
+  "metricas_teste": {
+    "acuracia": 0.8306,
+    "precisao": 0.6959,
+    "recall": 0.8735,
+    "especificidade": 0.8091,
+    "f1": 0.7747,
+    "auc": 0.9081
+  }
+}
