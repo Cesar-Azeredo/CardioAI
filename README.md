@@ -346,12 +346,42 @@ python scripts/fase-02/ir-alem-2/03_audita_texto_impresso.py
 **No Google Colab:** abra o notebook pelo badge acima. Ele detecta o Colab, clona o repositório (branch `main`) e baixa as imagens pelo mesmo script de download. Os resultados podem diferir levemente entre a CPU local e a GPU do Colab.
 
 
+## 🩻 Entrega 4 — Fase 4: Coração em Imagens (Assistente Cardiológico Virtual com Visão Computacional)
+
+> ⚠️ **Protótipo acadêmico, sem validade clínica.** Não deve ser usado para diagnóstico; o resultado é apoio à decisão e o laudo é sempre do médico.
+
+Um protótipo analisa uma **radiografia de tórax** e indica se há sinais de **cardiomegalia** — o aumento da silhueta cardíaca, associado a insuficiência cardíaca, hipertensão e doenças valvares. Os dados vêm do **NIH ChestX-ray14** (112.120 radiografias de 30.805 pacientes), filtrado para incidência PA e dividido por paciente; uma **CNN do zero** é comparada a **Transfer Learning com ResNet50**, com **Grad-CAM** para mostrar onde a rede "olhou". O documento completo da fase, com a justificativa da troca do ECG da Fase 1 pelo raio-X, está em [`document/fase-04/README.md`](document/fase-04/README.md).
+
+### 📦 Entregáveis da Entrega 4
+
+| Entregável | Arquivo |
+|---|---|
+| Notebook da Parte 1 — pré-processamento | [`notebooks/fase-04/01_preprocessamento.ipynb`](notebooks/fase-04/01_preprocessamento.ipynb) |
+| Relatório do pré-processamento | [`document/fase-04/relatorio_preprocessamento.md`](document/fase-04/relatorio_preprocessamento.md) |
+| Notebook da Parte 2 — CNN do zero × ResNet50, métricas e Grad-CAM | [`notebooks/fase-04/02_cnn_classificacao.ipynb`](notebooks/fase-04/02_cnn_classificacao.ipynb) |
+| Protótipo Flask (página web + API) | [`src/fase-04/app-flask/`](src/fase-04/app-flask/) |
+| Ir Além 1 da Fase 4 — ética e *fairness* | [`notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb`](notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb) · [`relatório`](document/fase-04/ir-alem-1/relatorio_fairness.md) |
+| Ir Além 2 da Fase 4 — app mobile (React Native / Expo) | [`src/fase-04/ir-alem-2-mobile/cardioia-mobile/`](src/fase-04/ir-alem-2-mobile/cardioia-mobile/) |
+| Documento completo da fase (descrição, arquitetura, como executar) | [`document/fase-04/README.md`](document/fase-04/README.md) |
+
+### 📊 Resultados
+
+> Os números abaixo são impressos no final do notebook `02_cnn_classificacao.ipynb` (seção 8). Substitua os campos **[ ]** após executar.
+
+| Modelo | Acurácia | Precisão | Recall | Especificidade | F1 | AUC | Limiar |
+|---|---|---|---|---|---|---|---|
+| CNN do zero | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| Transfer ResNet50 | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+
+Prints das métricas, Grad-CAM e instruções de execução (Colab, Flask e app mobile): [`document/fase-04/README.md`](document/fase-04/README.md). Dependências do protótipo Flask: `pip install -r requirements-fase-04.txt`.
+
+
 ## 🗃 Histórico de lançamentos
 
 * 0.5.0 - XX/XX/2024
     * 
-* 0.4.0 - XX/XX/2024
-    * 
+* 0.4.0 - XX/12/2026
+    * Fase 4 — Coração em Imagens: pré-processamento do NIH ChestX-ray14, CNN do zero e transfer learning (ResNet50), Grad-CAM, protótipo Flask, análise de *fairness* (Ir Além 1 da Fase 4) e app React Native (Ir Além 2 da Fase 4).
 * 0.3.0 - XX/XX/2024
     * 
 * 0.2.2 - 24/09/2026
