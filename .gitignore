@@ -58,3 +58,18 @@ assets/imagens/*
 # entregavel). O conjunto completo continua fora do Git.
 !assets/imagens/ir-alem-2/
 !assets/imagens/ir-alem-2/**
+
+# Fase 4 — prints das metricas gerados pelos notebooks (entregavel, citados em
+# document/fase-04/README.md). Mesma logica da excecao do Ir Alem 2 acima.
+!assets/imagens/fase-04/
+!assets/imagens/fase-04/**
+
+# Fase 4 — dado processado e arquivos compactados (o NIH tem ~45 GB e fica no
+# Colab/Drive; ver document/datasets/fase-04/README.md).
+*.npz
+*.zip
+
+# Fase 4 — app React Native (Expo) do Ir Alem 2 da Fase 4. O app tem tambem
+# o .gitignore proprio, gerado pelo Expo, em src/fase-04/ir-alem-2-mobile/cardioia-mobile/.
+node_modules/
+.expo/
