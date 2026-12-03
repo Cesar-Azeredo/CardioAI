@@ -1,0 +1,18 @@
+# Fase 4 — prototipo Flask do classificador de cardiomegalia
+# (src/fase-04/app-flask/app.py).
+#
+# Arquivo separado do requirements.txt, no padrao do requirements-ir-alem-2.txt:
+# quem so roda as Fases 1 e 2 nao precisa instalar o TensorFlow. Os notebooks
+# da Fase 4 rodam no Google Colab, com as bibliotecas do proprio Colab; este
+# arquivo e para rodar o app localmente:
+#     pip install -r requirements-fase-04.txt
+#
+# TensorFlow travado na versao do pip-freeze oficial do Colab (a mesma do
+# requirements-ir-alem-2.txt): o modelo .keras e treinado no Colab e precisa
+# abrir no Flask com a mesma versao. O notebook 02 grava as versoes usadas no
+# treino em config_modelo.json — se o Colab mudar de versao, alinhar aqui.
+# numpy fixado como no requirements.txt (versao do Colab, ver secao 7 do AGENTS.md).
+flask>=3.0
+opencv-python-headless>=4.8
+tensorflow==2.21.0
+numpy==2.0.2
