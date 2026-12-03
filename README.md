@@ -379,15 +379,18 @@ Um protótipo analisa uma **radiografia de tórax** e indica se há sinais de **
 | Ir Além 1 da Fase 4 — ética e *fairness* | [`notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb`](notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb) · [`relatório`](document/fase-04/ir-alem-1/relatorio_fairness.md) |
 | Ir Além 2 da Fase 4 — app mobile (React Native / Expo) | [`src/fase-04/ir-alem-2-mobile/cardioia-mobile/`](src/fase-04/ir-alem-2-mobile/cardioia-mobile/) |
 | Documento completo da fase (descrição, arquitetura, como executar) | [`document/fase-04/README.md`](document/fase-04/README.md) |
+| Vídeo do Ir Além 2 da Fase 4 (YouTube, não listado) | `COLE_O_LINK_AQUI` <!-- TODO(humano) --> |
 
 ### 📊 Resultados
 
-> Os números abaixo são impressos no final do notebook `02_cnn_classificacao.ipynb` (seção 8). Substitua os campos **[ ]** após executar.
+> Conjunto de teste com 1.281 radiografias de 817 pacientes nunca vistos no treino (427 com cardiomegalia). Números impressos na seção 8 do notebook `02_cnn_classificacao.ipynb`.
 
 | Modelo | Acurácia | Precisão | Recall | Especificidade | F1 | AUC | Limiar |
 |---|---|---|---|---|---|---|---|
-| CNN do zero | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Transfer ResNet50 | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| CNN do zero (exportada para o protótipo) | 0,831 | 0,696 | 0,874 | 0,809 | 0,775 | 0,908 | 0,16 |
+| Transfer ResNet50 | 0,817 | 0,687 | 0,827 | 0,811 | 0,750 | 0,903 | 0,55 |
+
+Os dois modelos empatam: a diferença de AUC tem IC 95% [−0,011; +0,020] no *bootstrap* pareado. O Grad-CAM nem sempre fica sobre o coração, e a análise de *fairness* aponta recall menor em pacientes com 60 anos ou mais (0,807).
 
 Prints das métricas, Grad-CAM e instruções de execução (Colab, Flask e app mobile): [`document/fase-04/README.md`](document/fase-04/README.md). Dependências do protótipo Flask: `pip install -r requirements-fase-04.txt`.
 
@@ -396,7 +399,7 @@ Prints das métricas, Grad-CAM e instruções de execução (Colab, Flask e app 
 
 * 0.5.0 - XX/XX/2024
     * 
-* 0.4.0 - XX/12/2026
+* 0.4.0 - 03/12/2026
     * Fase 4 — Coração em Imagens: pré-processamento do NIH ChestX-ray14, CNN do zero e transfer learning (ResNet50), Grad-CAM, protótipo Flask, análise de *fairness* (Ir Além 1 da Fase 4) e app React Native (Ir Além 2 da Fase 4).
 * 0.3.0 - 03/12/2026
     * Fase 3 — Monitoramento Contínuo: wearable ESP32 no Wokwi com fila offline, MQTT no HiveMQ, dashboard Node-RED, API REST com e-mail de alerta (Ir Além 1 da Fase 3) e regressão logística × LIF no MIT-BIH (Ir Além 2 da Fase 3). Desenvolvida em github.com/Phemassa/CardioIA_Conectada (último commit de origem em 04/11/2026) e importada com histórico em `src/fase-03/cardioia-conectada/`.
