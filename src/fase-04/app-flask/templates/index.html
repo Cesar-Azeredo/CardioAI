@@ -1,0 +1,95 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CardioIA · Assistente Cardiológico Virtual</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header>
+  <div class="marca"><span class="coracao">♥</span> CardioIA</div>
+  <div class="sub">Assistente Cardiológico Virtual · triagem de cardiomegalia em raio-X de tórax</div>
+</header>
+
+<main>
+  {% if erro_carga %}
+  <section class="cartao alerta">
+    <h2>Modelo não encontrado</h2>
+    <p>Copie <code>cardioia_modelo.keras</code> e <code>config_modelo.json</code> (gerados no notebook da Parte 2)
+       para <code>src/fase-04/app-flask/modelo/</code> e reinicie o servidor.</p>
+    <p class="detalhe">{{ erro_carga }}</p>
+  </section>
+  {% else %}
+  <section class="cartao">
+    <h2>1. Envie uma radiografia de tórax (incidência PA)</h2>
+    <form action="/analisar" method="post" enctype="multipart/form-data" id="form">
+      <label class="area-upload" id="area">
+        <input type="file" name="imagem" accept="image/png,image/jpeg,image/bmp,image/webp" required id="arquivo">
+        <img id="previa" alt="" hidden>
+        <span id="texto-upload">Clique ou arraste a imagem aqui (PNG ou JPG, até 10 MB)</span>
+      </label>
+      <button type="submit" id="botao">Analisar imagem</button>
+    </form>
+    {% if erro %}<p class="erro">{{ erro }}</p>{% endif %}
+  </section>
+
+  {% if resultado %}
+  <section class="cartao resultado {{ 'positivo' if resultado.sugere_cardiomegalia else 'negativo' }}">
+    <h2>2. Resultado</h2>
+    <div class="veredito">
+      <div class="classe">{{ resultado.classe }}</div>
+      <div class="prob">Probabilidade de cardiomegalia: <strong>{{ '%.1f' % (resultado.probabilidade * 100) }}%</strong></div>
+      <div class="barra">
+        <div class="preenchimento" style="width: {{ resultado.probabilidade * 100 }}%"></div>
+        <div class="marcador" style="left: {{ resultado.limiar * 100 }}%" title="limiar de decisão"></div>
+      </div>
+      <div class="legenda">Linha vertical = limiar de decisão ({{ '%.0f' % (resultado.limiar * 100) }}%), escolhido na validação para maximizar o F1-score.</div>
+      <p>{{ resultado.mensagem }}</p>
+    </div>
+    <div class="imagens">
+      <figure>
+        <img src="data:image/png;base64,{{ resultado.imagem_processada_png }}" alt="Imagem pré-processada">
+        <figcaption>Imagem pré-processada (224×224, CLAHE)</figcaption>
+      </figure>
+      <figure>
+        <img src="data:image/png;base64,{{ resultado.gradcam_png }}" alt="Mapa Grad-CAM">
+        <figcaption>Grad-CAM: em vermelho, as regiões que mais pesaram na decisão</figcaption>
+      </figure>
+    </div>
+    <p class="aviso">⚠️ {{ resultado.aviso }}</p>
+  </section>
+  {% endif %}
+
+  <section class="cartao info">
+    <h2>Sobre o modelo</h2>
+    <p><strong>{{ config.modelo }}</strong> treinado no NIH ChestX-ray14 (cardiomegalia × sem achados, incidência PA).</p>
+    {% if config.metricas_teste %}
+    <table>
+      <tr>{% for k in config.metricas_teste %}<th>{{ k }}</th>{% endfor %}</tr>
+      <tr>{% for v in config.metricas_teste.values() %}<td>{{ '%.3f' % v }}</td>{% endfor %}</tr>
+    </table>
+    <p class="legenda">Métricas no conjunto de teste (pacientes nunca vistos no treino).</p>
+    {% endif %}
+  </section>
+  {% endif %}
+</main>
+
+<footer>Grupo Zion · FIAP · Fase 4 · Protótipo acadêmico — não utilizar para diagnóstico.</footer>
+
+<script>
+  const arquivo = document.getElementById("arquivo");
+  if (arquivo) {
+    arquivo.addEventListener("change", () => {
+      const f = arquivo.files[0]; if (!f) return;
+      const previa = document.getElementById("previa");
+      previa.src = URL.createObjectURL(f); previa.hidden = false;
+      document.getElementById("texto-upload").textContent = f.name;
+    });
+    document.getElementById("form").addEventListener("submit", () => {
+      const b = document.getElementById("botao"); b.disabled = true; b.textContent = "Analisando…";
+    });
+  }
+</script>
+</body>
+</html>

@@ -1,0 +1,29 @@
+:root{--fundo:#f5f6f8;--cartao:#fff;--texto:#1f2933;--suave:#6b7280;--vermelho:#c0392b;--verde:#1e8449;--borda:#e3e6ea}
+*{box-sizing:border-box}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--fundo);color:var(--texto);line-height:1.5}
+header{background:#1b2a41;color:#fff;padding:20px 16px;text-align:center}
+.marca{font-size:1.7rem;font-weight:700}.coracao{color:#ff6b6b}
+.sub{opacity:.85;font-size:.95rem}
+main{max-width:920px;margin:24px auto;padding:0 16px;display:grid;gap:18px}
+.cartao{background:var(--cartao);border:1px solid var(--borda);border-radius:12px;padding:20px}
+h2{margin:0 0 12px;font-size:1.1rem}
+.area-upload{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;border:2px dashed #b8c0cc;border-radius:10px;padding:24px;cursor:pointer;text-align:center;color:var(--suave);min-height:150px}
+.area-upload input{display:none}
+.area-upload img{max-height:220px;border-radius:6px}
+button{margin-top:14px;width:100%;padding:12px;border:0;border-radius:8px;background:var(--vermelho);color:#fff;font-size:1rem;font-weight:600;cursor:pointer}
+button:disabled{opacity:.6}
+.erro{color:var(--vermelho);font-weight:600}
+.resultado.positivo{border-left:6px solid var(--vermelho)}.resultado.negativo{border-left:6px solid var(--verde)}
+.classe{font-size:1.5rem;font-weight:700}.positivo .classe{color:var(--vermelho)}.negativo .classe{color:var(--verde)}
+.barra{position:relative;height:14px;background:#eceff3;border-radius:7px;margin:10px 0 4px}
+.preenchimento{height:100%;border-radius:7px;background:linear-gradient(90deg,#f5b041,var(--vermelho))}
+.marcador{position:absolute;top:-4px;width:2px;height:22px;background:#1f2933}
+.legenda{font-size:.8rem;color:var(--suave)}
+.imagens{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:12px}
+figure{margin:0;text-align:center}figure img{width:100%;max-width:320px;border-radius:8px;image-rendering:auto}
+figcaption{font-size:.82rem;color:var(--suave)}
+.aviso{background:#fff8e1;border:1px solid #f6d365;padding:10px;border-radius:8px;font-size:.9rem}
+.alerta{border-left:6px solid #f39c12}.detalhe{font-family:monospace;font-size:.8rem;color:var(--suave);word-break:break-all}
+table{border-collapse:collapse;width:100%;font-size:.9rem;overflow-x:auto;display:block}
+th,td{border:1px solid var(--borda);padding:6px 10px;text-align:center}th{background:#f0f2f5}
+footer{text-align:center;color:var(--suave);font-size:.8rem;padding:24px 16px}
