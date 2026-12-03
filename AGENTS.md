@@ -21,7 +21,8 @@ Consequências práticas, que valem como regra:
 - **Nunca apague, renomeie ou reescreva artefatos de fases já entregues.** As fases são **aditivas**.
 - **Nunca organize o repositório como "uma pasta isolada por fase".** Organize por **função** (`data/`, `docs/`, `notebooks/`, `scripts/`, `src/`) e use subpastas por fase **dentro** dessas pastas. Motivo: a Fase 2 vai treinar modelos sobre o CSV da Fase 1, a Fase 4 vai processar as imagens da Fase 1 e a Fase 5 vai usar os textos da Fase 1. Duplicar dado por fase quebra isso.
 - Ao iniciar uma fase nova, **leia primeiro o que as fases anteriores produziram** antes de escrever qualquer código.
-- **Exceção explícita — Ir Além 1 (portal React + Vite):** vive num repositório separado, [`Cesar-Azeredo/grupo-zion-cardioia-portal`](https://github.com/Cesar-Azeredo/grupo-zion-cardioia-portal), porque **o enunciado exige repositório próprio com nome definido**. É a única exceção; não abre precedente — qualquer outra entrega fica neste monorepo. Detalhes na seção 5quater.
+- **Exceção explícita — Ir Além 1 (portal React + Vite):** vive num repositório separado, [`Cesar-Azeredo/grupo-zion-cardioia-portal`](https://github.com/Cesar-Azeredo/grupo-zion-cardioia-portal), porque **o enunciado exige repositório próprio com nome definido**. É a única entrega fora deste monorepo; não abre precedente — qualquer outra entrega fica aqui. Detalhes na seção 5quater.
+- **Exceção explícita — Fase 3 (bloco autocontido):** foi desenvolvida e **entregue** em outro repositório, [`Phemassa/CardioIA_Conectada`](https://github.com/Phemassa/CardioIA_Conectada) (link do portal da FIAP; **não alterar**), e importada já pronta, com histórico, por `git subtree` em `src/fase-03/cardioia-conectada/`, com a estrutura original intacta (`firmware/`, `dashboard/`, `services/`, `tests/`, `scripts/`, `notebooks/`, `docs/`, `assets/`, `requirements.txt`, `.gitignore` próprios). Motivo: o código calcula caminhos a partir da raiz do projeto original, e redistribuí-lo por função exigiria editar código já entregue. Única alteração na importação: o vídeo de 9,4 MB foi filtrado do histórico (regra 2) — os 3 últimos commits importados têm hashes diferentes dos de origem. **Não editar o bloco para "padronizar"**; rodar tudo de dentro dele (`pytest tests`, 24 testes, e o teste C++). Resumo em `document/fase-03/README.md`.
 
 ---
 
@@ -33,6 +34,7 @@ Consequências práticas, que valem como regra:
 | Entrega extra em andamento | **Ir Além 2 — MLP em Keras sobre ECG** (branch `ir-alem-2/mlp-ecg`) — notebook executado, README e exemplos prontos, integrado na `main` (merge `--no-ff` da branch `ir-alem-2/mlp-ecg`, 2026-09-23); **falta o vídeo e a confirmação do tutor** (ver 5ter.6) |
 | Entrega extra publicada | **Ir Além 1 — Portal CardioIA (React + Vite)** — **repositório separado** (exceção à regra de monorepo, ver 5quater): [repositório](https://github.com/Cesar-Azeredo/grupo-zion-cardioia-portal) · [portal publicado](https://cesar-azeredo.github.io/grupo-zion-cardioia-portal/) (GitHub Pages, 2026-09-24); bloco curto no `README.md`; **falta o vídeo**, que vive no repositório do portal |
 | Entrega em integração | **Fase 4 — Coração em Imagens** (cardiomegalia no NIH ChestX-ray14, CNN × ResNet50, Flask, Ir Além 1 e 2 da Fase 4) — integrada na estrutura por função na `main` em 2026-12-03 (sem push); campos `[ ]` e `COLE_O_LINK_AQUI` aguardam a execução no Colab; licença e data de acesso do NIH são `TODO(humano)`. Documento completo: `document/fase-04/README.md` |
+| Fase importada | **Fase 3 — Monitoramento Contínuo** (ESP32/Wokwi, MQTT, Node-RED, API REST, LR × LIF) — **bloco autocontido** em `src/fase-03/cardioia-conectada/`, importado com histórico na branch `importa-fase-03` em 2026-12-03 (exceção na seção 1); origem: `Phemassa/CardioIA_Conectada` |
 | Fases concluídas | **Fase 1 — Batimentos de Dados** (dado coletado, tratado e documentado nas três partes; links públicos publicados no Google Drive) |
 | Ambiente | VS Code local, repositório já criado a partir do template FIAP e conectado ao GitHub |
 | Idioma dos entregáveis | **Português do Brasil** |
@@ -43,7 +45,7 @@ Consequências práticas, que valem como regra:
 
 ## 3. Estrutura de diretórios
 
-Esta árvore parte do **template FIAP** já existente no repositório (não substitui nada dele). `[F1]` = criado/preenchido na Fase 1; `[F2]` = criado na Fase 2; `[IA2]` = criado no Ir Além 2 (entrega extra da Fase 2, seção 5ter); `[F4]` = criado na Fase 4; `[futuro]` = reservado para próximas fases; `[template]` = já existia antes da Fase 1 e permanece como está.
+Esta árvore parte do **template FIAP** já existente no repositório (não substitui nada dele). `[F1]` = criado/preenchido na Fase 1; `[F2]` = criado na Fase 2; `[IA2]` = criado no Ir Além 2 (entrega extra da Fase 2, seção 5ter); `[F3]` = importado da Fase 3 (bloco autocontido, seção 1); `[F4]` = criado na Fase 4; `[futuro]` = reservado para próximas fases; `[template]` = já existia antes da Fase 1 e permanece como está.
 
 ```
 CardioIA/
@@ -85,9 +87,10 @@ CardioIA/
 │   │   └── governanca-e-vies.md                                               [F1]
 │   ├── fase-02/                       # governança, decisões, autoavaliação   [F2]
 │   │   └── ir-alem-2/                 # protocolo da MLP, levantamento       [IA2]
+│   ├── fase-03/                       # só README: aponta para o bloco       [F3]
 │   ├── fase-04/                       # README da fase, relatórios           [F4]
 │   │   └── ir-alem-1/                 # relatório de fairness                [F4]
-│   ├── fase-03/, fase-05/ ... fase-07/                                  [futuro]
+│   ├── fase-05/ ... fase-07/                                            [futuro]
 │   └── other/
 │       └── readme.md                                                    [template]
 │
@@ -109,6 +112,8 @@ CardioIA/
 │
 └── src/
     ├── readme.md                                                        [template]
+    ├── fase-03/
+    │   └── cardioia-conectada/        # projeto da Fase 3 inteiro, intacto   [F3]
     ├── fase-04/
     │   ├── app-flask/                 # protótipo web + API /api/predict     [F4]
     │   └── ir-alem-2-mobile/          # app React Native (Expo)              [F4]

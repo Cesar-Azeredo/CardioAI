@@ -346,6 +346,22 @@ python scripts/fase-02/ir-alem-2/03_audita_texto_impresso.py
 **No Google Colab:** abra o notebook pelo badge acima. Ele detecta o Colab, clona o repositório (branch `main`) e baixa as imagens pelo mesmo script de download. Os resultados podem diferir levemente entre a CPU local e a GPU do Colab.
 
 
+## 📡 Entrega 3 — Fase 3: Monitoramento Contínuo (IoT no Peito do Paciente)
+
+> ⚠️ **Projeto acadêmico, com dados simulados ou públicos anonimizados.** Nada aqui serve para decisão clínica.
+
+Um **wearable simulado** (ESP32 no Wokwi, com DHT22, botão de batimentos e MPU6050) decide alertas na borda e guarda os dados quando fica sem conexão; a telemetria segue por **MQTT (HiveMQ)** até um **dashboard Node-RED** com gráficos, gauges e LED de alerta. No Ir Além 1 da Fase 3, uma API REST em Python aplica regras de risco e envia e-mail; no Ir Além 2 da Fase 3, um notebook compara regressão logística e uma rede neuromórfica LIF em batimentos do MIT-BIH.
+
+**A Fase 3 foi desenvolvida originalmente em [github.com/Phemassa/CardioIA_Conectada](https://github.com/Phemassa/CardioIA_Conectada)** (link entregue no portal da FIAP, mantido inalterado). Aqui ela foi importada com o histórico de commits como **bloco autocontido**, sem o vídeo, que está no YouTube.
+
+| | Link |
+|---|---|
+| Projeto completo (bloco importado) | [`src/fase-03/cardioia-conectada/`](src/fase-03/cardioia-conectada/) · [README do projeto](src/fase-03/cardioia-conectada/README.md) |
+| Resumo da fase e como executar | [`document/fase-03/README.md`](document/fase-03/README.md) |
+| Projeto no Wokwi | [wokwi.com/projects/479712047921435649](https://wokwi.com/projects/479712047921435649) |
+| Vídeo do Ir Além 2 da Fase 3 (YouTube, não listado) | [youtube.com/watch?v=HavGiwZKTMc](https://www.youtube.com/watch?v=HavGiwZKTMc) |
+
+
 ## 🩻 Entrega 4 — Fase 4: Coração em Imagens (Assistente Cardiológico Virtual com Visão Computacional)
 
 > ⚠️ **Protótipo acadêmico, sem validade clínica.** Não deve ser usado para diagnóstico; o resultado é apoio à decisão e o laudo é sempre do médico.
@@ -382,8 +398,8 @@ Prints das métricas, Grad-CAM e instruções de execução (Colab, Flask e app 
     * 
 * 0.4.0 - XX/12/2026
     * Fase 4 — Coração em Imagens: pré-processamento do NIH ChestX-ray14, CNN do zero e transfer learning (ResNet50), Grad-CAM, protótipo Flask, análise de *fairness* (Ir Além 1 da Fase 4) e app React Native (Ir Além 2 da Fase 4).
-* 0.3.0 - XX/XX/2024
-    * 
+* 0.3.0 - 03/12/2026
+    * Fase 3 — Monitoramento Contínuo: wearable ESP32 no Wokwi com fila offline, MQTT no HiveMQ, dashboard Node-RED, API REST com e-mail de alerta (Ir Além 1 da Fase 3) e regressão logística × LIF no MIT-BIH (Ir Além 2 da Fase 3). Desenvolvida em github.com/Phemassa/CardioIA_Conectada (último commit de origem em 04/11/2026) e importada com histórico em `src/fase-03/cardioia-conectada/`.
 * 0.2.2 - 24/09/2026
     * Ir Além 1 (entrega extra da Fase 2): portal CardioIA em React + Vite, em repositório próprio, publicado no GitHub Pages.
 * 0.2.1 - 23/09/2026
