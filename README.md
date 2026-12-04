@@ -379,7 +379,7 @@ Um protótipo analisa uma **radiografia de tórax** e indica se há sinais de **
 | Ir Além 1 da Fase 4 — ética e *fairness* | [`notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb`](notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb) · [`relatório`](document/fase-04/ir-alem-1/relatorio_fairness.md) |
 | Ir Além 2 da Fase 4 — app mobile (React Native / Expo) | [`src/fase-04/ir-alem-2-mobile/cardioia-mobile/`](src/fase-04/ir-alem-2-mobile/cardioia-mobile/) |
 | Documento completo da fase (descrição, arquitetura, como executar) | [`document/fase-04/README.md`](document/fase-04/README.md) |
-| Vídeo do Ir Além 2 da Fase 4 (YouTube, não listado) | `COLE_O_LINK_AQUI` <!-- TODO(humano) --> |
+| Vídeo do Ir Além 2 da Fase 4 (YouTube, não listado) | `https://youtu.be/XbO2fPYMOqk` <!-- TODO(humano) --> |
 
 ### 📊 Resultados
 
