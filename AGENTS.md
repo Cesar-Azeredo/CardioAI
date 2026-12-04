@@ -33,7 +33,7 @@ Consequências práticas, que valem como regra:
 | **Fase em andamento** | **Fase 2 — Diagnóstico Automatizado** — todos os entregáveis prontos e integrados na `main` (merge `--no-ff` da branch `fase-02/nlp-triagem`, 2026-09-23); **falta só o vídeo** (ver 5bis.6) |
 | Entrega extra em andamento | **Ir Além 2 — MLP em Keras sobre ECG** (branch `ir-alem-2/mlp-ecg`) — notebook executado, README e exemplos prontos, integrado na `main` (merge `--no-ff` da branch `ir-alem-2/mlp-ecg`, 2026-09-23); **falta o vídeo e a confirmação do tutor** (ver 5ter.6) |
 | Entrega extra publicada | **Ir Além 1 — Portal CardioIA (React + Vite)** — **repositório separado** (exceção à regra de monorepo, ver 5quater): [repositório](https://github.com/Cesar-Azeredo/grupo-zion-cardioia-portal) · [portal publicado](https://cesar-azeredo.github.io/grupo-zion-cardioia-portal/) (GitHub Pages, 2026-09-24); bloco curto no `README.md`; **falta o vídeo**, que vive no repositório do portal |
-| Entrega em integração | **Fase 4 — Coração em Imagens** (cardiomegalia no NIH ChestX-ray14, CNN × ResNet50, Flask, Ir Além 1 e 2 da Fase 4) — integrada na estrutura por função na `main` em 2026-12-03 (sem push); campos `[ ]` e `COLE_O_LINK_AQUI` aguardam a execução no Colab; licença e data de acesso do NIH são `TODO(humano)`. Documento completo: `document/fase-04/README.md` |
+| Entrega em integração | **Fase 4 — Coração em Imagens** (cardiomegalia no NIH ChestX-ray14, CNN × ResNet50, Flask, Ir Além 1 e 2 da Fase 4) — integrada na estrutura por função na `main` em 2026-12-03; notebooks executados localmente em CPU no mesmo dia (branch `fase-04/execucao`), com resultados, relatórios e modelo (CNN do zero, 4,8 MB) versionados; licença do NIH (CC0) conferida. Faltam só os links `COLE_O_LINK_AQUI` (vídeo do Ir Além 2 no YouTube e, opcionalmente, Colab), marcados como `TODO(humano)`. Documento completo: `document/fase-04/README.md` |
 | Fase importada | **Fase 3 — Monitoramento Contínuo** (ESP32/Wokwi, MQTT, Node-RED, API REST, LR × LIF) — **bloco autocontido** em `src/fase-03/cardioia-conectada/`, importado com histórico na branch `importa-fase-03` em 2026-12-03 (exceção na seção 1); origem: `Phemassa/CardioIA_Conectada` |
 | Fases concluídas | **Fase 1 — Batimentos de Dados** (dado coletado, tratado e documentado nas três partes; links públicos publicados no Google Drive) |
 | Ambiente | VS Code local, repositório já criado a partir do template FIAP e conectado ao GitHub |
@@ -107,8 +107,9 @@ CardioIA/
 ├── scripts/
 │   ├── readme.md                                                        [template]
 │   ├── fase-01/                       # coleta, tratamento, validação        [F1]
-│   └── fase-02/                       # coleta das fontes, extrator          [F2]
-│       └── ir-alem-2/                 # download, dedup e auditoria do ECG   [IA2]
+│   ├── fase-02/                       # coleta das fontes, extrator          [F2]
+│   │   └── ir-alem-2/                 # download, dedup e auditoria do ECG   [IA2]
+│   └── fase-04/                       # IC bootstrap da diferença de AUC     [F4]
 │
 └── src/
     ├── readme.md                                                        [template]

@@ -57,7 +57,8 @@ Classificação de **cardiomegalia** em radiografias de tórax do NIH ChestX-ray
 
 **Principais aprendizados:**  
 - Decisões de pré-processamento (incidência PA, divisão por paciente) pesam tanto quanto a arquitetura
-- Transfer Learning compensa bases médicas pequenas
+- Transfer Learning nem sempre vence: com ~2.900 imagens de treino, a ResNet50 empatou com uma CNN 20 vezes menor e sofreu mais *overfitting*
+- Uma métrica boa não garante que o modelo olha para o lugar certo: o Grad-CAM mostrou atalhos fora do coração
 - Métricas médias escondem diferenças de desempenho entre grupos de pacientes
 
 ---
@@ -80,7 +81,7 @@ Na Fase 4, o CardioIA passa a interpretar **imagens médicas**. Construímos um 
 
 **Dados.** Usamos o **NIH ChestX-ray14**, dataset público com 112.120 radiografias de 30.805 pacientes, citado no enunciado. Do dataset, selecionamos todas as radiografias em incidência **PA** com cardiomegalia e uma amostra de exames normais (*No Finding*) na proporção 1:2.
 
-**Parte 1 — Pré-processamento.** O pipeline lê as imagens direto do zip do Kaggle, corrige metadados inválidos, divide treino, validação e teste **por paciente** (evitando que exames do mesmo paciente vazem para o teste), converte cada imagem para tons de cinza, redimensiona para 224×224, aplica **CLAHE** para padronizar o contraste e salva tudo em `.npz` com os metadados. Usamos só a incidência PA porque, na AP, o coração parece maior por efeito de projeção, e a CNN poderia aprender esse atalho em vez da anatomia.
+**Parte 1 — Pré-processamento.** O pipeline baixa só as imagens selecionadas de um espelho público do NIH no Hugging Face (leitura parcial dos zips por HTTP *Range*, com conferência de CRC32), usa os metadados revisados de 2020, divide treino, validação e teste **por paciente** (evitando que exames do mesmo paciente vazem para o teste), converte cada imagem para tons de cinza, redimensiona para 224×224, aplica **CLAHE** para padronizar o contraste e salva tudo em `.npz` com os metadados. Usamos só a incidência PA porque, na AP, o coração parece maior por efeito de projeção, e a CNN poderia aprender esse atalho em vez da anatomia.
 
 **Parte 2 — Classificação com CNN.** Comparamos duas abordagens no mesmo conjunto de teste:
 
@@ -116,12 +117,14 @@ flowchart LR
 
 ## 📊 Resultados
 
-> Os números abaixo são impressos no final do notebook `02_cnn_classificacao.ipynb` (seção 8). Substitua os campos **[ ]** após executar.
+> Conjunto de teste: 1.281 radiografias de 817 pacientes nunca vistos no treino (427 com cardiomegalia). Números impressos na seção 8 do notebook `02_cnn_classificacao.ipynb`, executado localmente em CPU em 03/12/2026.
 
 | Modelo | Acurácia | Precisão | Recall | Especificidade | F1 | AUC | Limiar |
 |---|---|---|---|---|---|---|---|
-| CNN do zero | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
-| Transfer ResNet50 | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] | [ ] |
+| CNN do zero (exportada) | 0,831 | 0,696 | 0,874 | 0,809 | 0,775 | 0,908 | 0,16 |
+| Transfer ResNet50 | 0,817 | 0,687 | 0,827 | 0,811 | 0,750 | 0,903 | 0,55 |
+
+Matrizes de confusão: CNN do zero com 373 VP, 163 FP, 691 VN e 54 FN; ResNet50 com 353 VP, 161 FP, 693 VN e 74 FN. A diferença de AUC (+0,005) tem IC 95% [−0,011; +0,020] no *bootstrap* pareado ([`scripts/fase-04/compara_auc_bootstrap.py`](../../scripts/fase-04/compara_auc_bootstrap.py)), ou seja, **os dois modelos empatam**.
 
 **Prints das métricas de avaliação** (gerados automaticamente pelo notebook; copiados para `assets/imagens/fase-04/`):
 
@@ -134,7 +137,7 @@ flowchart LR
 
 **Pré-processamento:** ![Etapas](../../assets/imagens/fase-04/parte1_04_etapas_preprocessamento.png)
 
-**Conclusões:** [2–4 linhas: qual abordagem venceu e por quanto, sinais de *overfitting*, o que o Grad-CAM mostrou e principais limitações.]
+**Conclusões:** as duas abordagens empataram (AUC 0,908 × 0,903, diferença não significativa). Exportamos a CNN do zero, que é cerca de 20 vezes menor e teve recall maior no limiar escolhido (87,4% contra 82,7%). A ResNet50 mostrou *overfitting* no *fine-tuning* (AUC de treino 0,98 contra 0,89 na validação), e a CNN do zero ainda não tinha convergido em 30 épocas. O Grad-CAM **nem sempre fica sobre a silhueta cardíaca**: em parte dos exemplos ele aponta para pulmão, hilo ou bordas, sinal de que o modelo também usa atalhos. Limitações: rótulos extraídos de laudos por PLN, um único hospital, prevalência artificial de 33% no teste e escolha do modelo exportado feita pela AUC de teste (pela validação a escolha seria a mesma).
 
 
 ## 🌟 Ir Além da Fase 4
@@ -146,6 +149,8 @@ Analisamos se o classificador de cardiomegalia da Parte 2 funciona igualmente be
 - **Limitações do dataset:** desbalanceamento de classes, representatividade por sexo e idade, rótulos extraídos de laudos por PLN, centro único, ausência de raça/etnia e idades inválidas.
 - **Métricas de fairness (Fairlearn):** recall, FPR, precisão e AUC por grupo; diferença e razão de paridade demográfica; diferença de igualdade de oportunidade com IC 95% por *bootstrap*; diferença de *equalized odds*. Priorizamos igualdade de oportunidade porque o risco central numa triagem é o **subdiagnóstico** de um grupo.
 - **Mitigação:** limiares por grupo ajustados na validação para igualar o recall, avaliados no teste, com discussão do custo (mais falsos positivos) e das implicações éticas.
+
+**Resultados:** não há disparidade estatisticamente clara por sexo (recall F 0,899 × M 0,845, IC da diferença inclui 0). O grupo mais prejudicado é o de **60 anos ou mais** (recall 0,807 contra 0,903 no grupo 40–59, IC no limite do zero). Os limiares por grupo reduziram a diferença de recall por idade de 0,096 para 0,053, com mais falsos positivos (FPR 0,191 → 0,207).
 
 Entregáveis: [`03_fairness_vieses.ipynb`](../../notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb) e [`relatorio_fairness.md`](ir-alem-1/relatorio_fairness.md) (até duas páginas).
 
@@ -170,6 +175,8 @@ sequenceDiagram
 
 Entregáveis: [`src/fase-04/ir-alem-2-mobile/cardioia-mobile`](../../src/fase-04/ir-alem-2-mobile/cardioia-mobile) e vídeo de até 3 minutos.
 
+**Teste:** o app foi testado no **Expo Go em um emulador Android** (API 36), com o Flask rodando no computador (`http://10.0.2.2:5000`): o exame com cardiomegalia deu 96,2% e o exame normal deu 0,4%, os mesmos valores do notebook. O teste revelou que o `fetch` do Expo SDK 58 não aceita mais o formato antigo `{ uri, name, type }` no `FormData`; o app agora envia a imagem como `File` do `expo-file-system`.
+
 **Decisões técnicas do app:** Expo foi escolhido para rodar o app no celular pelo **Expo Go**, sem compilar APK. O endereço do servidor é editável na própria tela, porque o IP do computador muda conforme a rede. O app não guarda nenhuma imagem.
 
 
@@ -191,6 +198,8 @@ O repositório é organizado **por função**, com uma subpasta `fase-04/` em ca
   - [`app-flask/`](../../src/fase-04/app-flask) — protótipo web e API usada pelo app mobile.
   - [`ir-alem-2-mobile/cardioia-mobile/`](../../src/fase-04/ir-alem-2-mobile/cardioia-mobile) — app React Native (`App.js`, `app.json`, `package.json`) do Ir Além 2 da Fase 4.
 
+- <b>scripts/fase-04/</b>: [`compara_auc_bootstrap.py`](../../scripts/fase-04/compara_auc_bootstrap.py) (IC da diferença de AUC entre os dois modelos).
+
 - <b>assets/imagens/fase-04/</b>: prints das figuras e métricas gerados pelos notebooks (versionados).
 
 - <b>requirements-fase-04.txt</b> (raiz): dependências do protótipo Flask.
@@ -200,9 +209,9 @@ O repositório é organizado **por função**, com uma subpasta `fase-04/` em ca
 
 - <b>Listagem de Links</b>:
   - Dataset: [NIH ChestX-ray14 no Kaggle](https://www.kaggle.com/datasets/nih-chest-xrays/data)
-  - Notebooks no Colab: `COLE_O_LINK_DO_COLAB_01` · `COLE_O_LINK_DO_COLAB_02`
-  - Vídeo do Ir Além 2 da Fase 4 — app mobile (YouTube, não listado, até 3 min): `COLE_O_LINK_AQUI`
-  - Modelo treinado (Google Drive, se passar de 100 MB): `COLE_O_LINK_AQUI`
+  - Notebooks no Colab (opcional, os notebooks versionados já têm as saídas): `COLE_O_LINK_DO_COLAB_01` · `COLE_O_LINK_DO_COLAB_02` <!-- TODO(humano) -->
+  - Vídeo do Ir Além 2 da Fase 4 — app mobile (YouTube, não listado, 2 min 19 s): `COLE_O_LINK_AQUI` <!-- TODO(humano) -->
+  - Modelo treinado: versionado em [`src/fase-04/app-flask/modelo/`](../../src/fase-04/app-flask/modelo) (CNN do zero, 4,8 MB).
 
 - <b>Explicação de decisões técnicas</b>: incidência só PA (evita o atalho AP/PA); divisão por paciente com a lista oficial de teste do NIH; CLAHE para padronizar contraste; normalização dentro do modelo para o protótipo reproduzir o treino; *augmentation* sem espelhamento horizontal; limiar escolhido na validação; Grad-CAM para explicabilidade. Detalhes em [`relatorio_preprocessamento.md`](relatorio_preprocessamento.md) e nos textos dos notebooks.
 
@@ -214,10 +223,22 @@ O repositório é organizado **por função**, com uma subpasta `fase-04/` em ca
 ### 1. Notebooks (Google Colab)
 
 1. Abra `notebooks/fase-04/01_preprocessamento.ipynb` no Colab (*Arquivo → Fazer upload de notebook* ou *Abrir do GitHub*).
-2. Crie um token no Kaggle (*Settings → API → Create New Token*) e cadastre `KAGGLE_USERNAME` e `KAGGLE_KEY` nos **Secrets** (ícone 🔑) do Colab.
-3. Execute tudo. O download (~45 GB) e o processamento levam cerca de 20–40 min. O resultado fica em `MyDrive/CardioIA_Fase4/`.
-4. Abra `notebooks/fase-04/02_cnn_classificacao.ipynb`, ative a GPU (*Ambiente de execução → Alterar o tipo → T4 GPU*) e execute tudo (~20–40 min).
-5. Copie os prints de `MyDrive/CardioIA_Fase4/prints/` para `assets/imagens/fase-04/` e salve os notebooks **com as saídas** no repositório.
+2. Execute tudo. Com a fonte padrão (`FONTE_DADOS = "huggingface"`), o notebook baixa só as 4.689 imagens usadas (~1,9 GB) por HTTP *Range*, sem login: ~8 min de download + ~1 min de processamento. O resultado fica em `MyDrive/CardioIA_Fase4/`.
+   - Para usar o zip completo do Kaggle (~45 GB), troque para `FONTE_DADOS = "kaggle"`, crie um token no Kaggle (*Settings → API → Create New Token*) e cadastre `KAGGLE_USERNAME` e `KAGGLE_KEY` nos **Secrets** (ícone 🔑) do Colab.
+3. Abra `notebooks/fase-04/02_cnn_classificacao.ipynb`, ative a GPU (*Ambiente de execução → Alterar o tipo → T4 GPU*) e execute tudo (~20–40 min com GPU; em CPU levou ~2 h).
+4. Copie os prints de `MyDrive/CardioIA_Fase4/prints/` para `assets/imagens/fase-04/` e salve os notebooks **com as saídas** no repositório.
+
+**Execução local (sem Colab).** Os notebooks versionados foram executados assim, em CPU, com o ambiente do `requirements-fase-04.txt` mais as bibliotecas de análise:
+
+```bash
+pip install -r requirements-fase-04.txt pandas==2.2.2 seaborn scikit-learn fairlearn tabulate tqdm jupyter
+export CARDIOIA_PASTA=/caminho/para/CardioIA_Fase4      # Windows (PowerShell): $env:CARDIOIA_PASTA="C:\CardioIA_Fase4"
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/fase-04/01_preprocessamento.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/fase-04/02_cnn_classificacao.ipynb
+jupyter nbconvert --to notebook --execute --inplace --ExecutePreprocessor.timeout=-1 notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb
+```
+
+`CARDIOIA_PASTA` faz o papel de `MyDrive/CardioIA_Fase4/`: dados, prints e modelos ficam lá, fora do Git.
 
 ### 2. Protótipo Flask
 
@@ -227,7 +248,7 @@ Pré-requisitos: Python 3.12 (versão travada do repositório, ver seção 7 do 
 # na raiz do repositório
 python -m venv .venv && source .venv/bin/activate      # Windows: .venv\Scripts\activate
 pip install -r requirements-fase-04.txt                # TensorFlow na mesma versão do Colab
-# copie cardioia_modelo.keras e config_modelo.json (MyDrive/CardioIA_Fase4/modelos/) para src/fase-04/app-flask/modelo/
+# o modelo (cardioia_modelo.keras + config_modelo.json) já está versionado em src/fase-04/app-flask/modelo/
 python src/fase-04/app-flask/app.py
 ```
 
@@ -235,7 +256,7 @@ Abra <http://localhost:5000>, envie uma radiografia PA e veja o resultado. API: 
 
 ### 3. Ir Além 1 da Fase 4 — Fairness
 
-Depois de executar o notebook `02_cnn_classificacao.ipynb`, abra `notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb` no Colab (sem GPU) e execute tudo. Os prints vão para `MyDrive/CardioIA_Fase4/prints/iralem1_*.png`. Preencha os campos **[ ]** do relatório com os valores da seção 5 do notebook.
+Depois de executar o notebook `02_cnn_classificacao.ipynb`, abra `notebooks/fase-04/ir-alem-1/03_fairness_vieses.ipynb` no Colab (sem GPU) e execute tudo. Os prints vão para `MyDrive/CardioIA_Fase4/prints/iralem1_*.png`, e os valores da seção 5 do notebook são os do relatório.
 
 ### 4. Ir Além 2 da Fase 4 — Mobile
 
@@ -274,7 +295,7 @@ Ao final desta fase, consolidamos:
 
 Registrado no histórico do [`README.md` da raiz](../../README.md) como versão **0.4.0**:
 
-* 0.4.0 - XX/12/2026
+* 0.4.0 - 03/12/2026
     * Fase 4: pré-processamento do NIH ChestX-ray14, CNN do zero e transfer learning (ResNet50), Grad-CAM, protótipo Flask, análise de *fairness* e app React Native.
     * Ir Além 1 da Fase 4 (fairness) e Ir Além 2 da Fase 4 (app React Native integrado ao Flask).
 

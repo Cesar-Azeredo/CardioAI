@@ -5,6 +5,7 @@ import {
 } from 'react-native';
 import { StatusBar } from 'expo-status-bar';
 import * as ImagePicker from 'expo-image-picker';
+import { File } from 'expo-file-system';
 
 // Endereço do backend Flask. No celular, use o IP do computador na mesma rede Wi-Fi
 // (ex.: http://192.168.0.15:5000). Também pode ser definido em .env: EXPO_PUBLIC_API_URL=...
@@ -44,12 +45,14 @@ export default function App() {
     try {
       const form = new FormData();
       const nome = imagem.fileName || 'radiografia.jpg';
-      const tipo = imagem.mimeType || 'image/jpeg';
       if (Platform.OS === 'web') {
         const blob = await (await fetch(imagem.uri)).blob();
         form.append('imagem', blob, nome);
       } else {
-        form.append('imagem', { uri: imagem.uri, name: nome, type: tipo });
+        // O fetch do Expo (SDK 52+) não aceita mais o formato { uri, name, type } do React Native.
+        // O File do expo-file-system implementa a interface de Blob e é enviado como arquivo,
+        // com o nome (e a extensão) do arquivo local escolhido.
+        form.append('imagem', new File(imagem.uri), nome);
       }
       const resposta = await fetch(`${api.replace(/\/$/, '')}/api/predict`, { method: 'POST', body: form });
       const json = await resposta.json();
